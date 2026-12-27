@@ -42,9 +42,9 @@ function preview(){cur=parseBon($("tx").value);var s=cur.p.reduce(function(a,p){
  $("pv").innerHTML=cur.p.map(function(p){return esc(p.n)+" — "+nf(p.q)+(p.u==="KG"?" kg":" buc")+" — "+nf(p.l)+" lei"}).join("<br>")+"<br><b>"+(cur.total&&Math.abs(cur.total-s)<0.011?"✅ totalul se potrivește: ":"⚠️ verifică, suma produselor: ")+nf(s)+" lei</b>"}
 $("tx").oninput=preview;
 $("img").onchange=async function(){var f=this.files[0];this.value="";if(!f)return;$("st").textContent="citesc bonul… (10–30 secunde)";
- try{if(!window.Tesseract)await new Promise(function(ok,no){var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  var w=await Tesseract.createWorker("ron"),r=await w.recognize(f);await w.terminate();$("tx").value=r.data.text;preview();$("dt").value=cur.date||iso(new Date());$("dlg").showModal();$("st").textContent=""}
- catch(e){$("st").textContent="Nu am putut citi. Ai internet?"}};
+ try{if(!window.Tesseract)await new Promise(function(ok,no){var s=document.createElement("script");s.src="ocr/tesseract.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  var w=await Tesseract.createWorker("ron",1,{workerPath:"ocr/worker.min.js",corePath:"ocr/tesseract-core-simd-lstm.wasm.js",langPath:"ocr",workerBlobURL:false}),r=await w.recognize(f);await w.terminate();$("tx").value=r.data.text;preview();$("dt").value=cur.date||iso(new Date());$("dlg").showModal();$("st").textContent=""}
+ catch(e){$("st").textContent="Nu am putut citi bonul. Deschide o dată aplicația cu internet și mai încearcă."}};
 $("ok").onclick=function(){if(!cur.p.length)return;var t=Math.round(cur.p.reduce(function(a,p){return a+p.l},0)*100)/100,d=$("dt").value||iso(new Date()),id="b"+d.replace(/-/g,"")+"_"+Math.round(t*100);I[id]={id:id,d:d,t:t,p:cur.p};$("dlg").close();push(id)};
 $("x").onclick=function(){$("dlg").close()};
 $("per").onclick=function(e){if(!e.target.dataset.p)return;P=e.target.dataset.p;[].forEach.call(this.children,function(b){b.className=b===e.target?"on":""});draw()};

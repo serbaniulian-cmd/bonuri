@@ -1,7 +1,7 @@
 // Mașină: deschidere fără internet (pagina, iconița, Firebase și hub-auth.js)
-const C = "bonuri-v1";
+const C = "bonuri-v2";
 const FIRE = "https://www.gstatic.com/firebasejs/10.12.2/";
-const ASSETS = ["./", "index.html", "parse.js", "/hub/hub-auth.js",
+const ASSETS = ["./", "index.html", "parse.js", "ocr/tesseract.min.js", "ocr/worker.min.js", "ocr/tesseract-core-simd-lstm.wasm.js", "ocr/ron.traineddata.gz", "/hub/hub-auth.js",
   FIRE + "firebase-app-compat.js", FIRE + "firebase-firestore-compat.js", FIRE + "firebase-auth-compat.js"];
 
 self.addEventListener("install", e => e.waitUntil(
@@ -13,6 +13,8 @@ self.addEventListener("fetch", e => {
   const r = e.request, u = new URL(r.url);
   const ours = u.origin === location.origin || r.url.startsWith(FIRE);
   if (r.method !== "GET" || !ours) return;
+  // motorul de citire e mare și nu se schimbă: întâi copia salvată
+  if (u.pathname.includes("/ocr/")) { e.respondWith(caches.open(C).then(c => c.match(r, { ignoreSearch: true }).then(x => x || fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; })))); return; }
   e.respondWith(fetch(r).then(res => {
     if (res.ok || res.type === "opaque") { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); }
     return res;
