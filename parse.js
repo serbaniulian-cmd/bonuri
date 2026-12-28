@@ -6,14 +6,16 @@ function parseBon(text){
  if(d)date=d[3]+"-"+z(M[d[2].toLowerCase()])+"-"+z(d[1]);
  else if((d=text.match(/(\d\d)[.\/](\d\d)[.\/](20\d\d)/)))date=d[3]+"-"+d[2]+"-"+d[1];
  text.split("\n").forEach(function(l){
-  l=l.trim();var m;
+  l=l.trim().replace(/(\d)\s*([,.])\s+(?=\d)|(\d)\s+([,.])(?=\d)/g,function(_,a,b,c,d){return (a||c)+(b||d)})
+   .replace(/[\dOo]+[,.][\dOo]{2,3}(?!\w)/g,function(x){return /\d/.test(x)?x.replace(/[Oo]/g,"0"):x})
+   .replace(/\b(8UC|BUG|BUC\.|8UG)(?=\s*[x×*X])/i,"BUC").replace(/\bK6(?=\s*[x×*X])/i,"KG");var m;
   if((m=l.match(/^(?:sub)?total(?!\s*tva)\D*(\d+[,.]\d\d)/i))){total=num(m[1]);done=true;return}
   if(done)return;
   if((m=l.match(/(\d+[,.]\d{3})\s*(BUC|KG)\s*[x×*]\s*(\d+[,.]\d\d)/i))){q={q:num(m[1]),u:m[2].toUpperCase()};return}
   if((m=l.match(/^(.*?[A-Za-zĂÂÎȘȚăâîșț].*?)\s+(-\s?)?(\d+[,.]\d\d)(-)?\s*[A-E8]?$/))){
    var v=num(m[3]);
    if(m[2]||m[4]){if(p.length)p[p.length-1].l=Math.round((p[p.length-1].l-v)*100)/100;return}
-   if(!q)return;
+   if(!q){if(!/\s[A-E]$/.test(l))return;q={q:1,u:"BUC"}}
    var w=m[1].match(/(\d+(?:[,.]\d+)?)\s*(kg|g)\b/i),kg=q.u==="KG"?q.q:w?q.q*num(w[1])/(w[2].toLowerCase()==="g"?1000:1):0;
    p.push({n:m[1].trim(),q:q.q,u:q.u,kg:kg,l:v});q=null}
  });
