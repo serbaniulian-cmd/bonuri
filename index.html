@@ -41,9 +41,13 @@ function push(id){put("bonuri",I);draw();if(ref)send(id);else{var q=ls("bonPend"
 function preview(){cur=parseBon($("tx").value);var s=cur.p.reduce(function(a,p){return a+p.l},0);
  $("pv").innerHTML=cur.p.map(function(p){return esc(p.n)+" — "+nf(p.q)+(p.u==="KG"?" kg":" buc")+" — "+nf(p.l)+" lei"}).join("<br>")+"<br><b>"+(cur.total&&Math.abs(cur.total-s)<0.011?"✅ totalul se potrivește: ":"⚠️ verifică, suma produselor: ")+nf(s)+" lei</b>"}
 $("tx").oninput=preview;
+async function prep(f){var i=await createImageBitmap(f),k=Math.max(1,Math.min(3,1800/i.width));k=Math.min(k,Math.sqrt(14e6/(i.width*i.height)));
+ var c=document.createElement("canvas");c.width=Math.round(i.width*k)+40;c.height=Math.round(i.height*k)+40;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";x.drawImage(i,20,20,c.width-40,c.height-40);
+ var d=x.getImageData(20,20,c.width-40,c.height-40),p=d.data,s=0,j,g;for(j=0;j<p.length;j+=4){g=.299*p[j]+.587*p[j+1]+.114*p[j+2];p[j]=g;s+=g}
+ var inv=s/(p.length/4)<110;for(j=0;j<p.length;j+=4){g=inv?255-p[j]:p[j];g=Math.max(0,Math.min(255,(g-128)*1.35+128));p[j]=p[j+1]=p[j+2]=g}x.putImageData(d,20,20);return c}
 $("img").onchange=async function(){var f=this.files[0];this.value="";if(!f)return;$("st").textContent="citesc bonul… (10–30 secunde)";
  try{if(!window.Tesseract)await new Promise(function(ok,no){var s=document.createElement("script");s.src="ocr/tesseract.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  var w=await Tesseract.createWorker("ron",1,{workerPath:"ocr/worker.min.js",corePath:"ocr/tesseract-core-simd-lstm.wasm.js",langPath:"ocr",workerBlobURL:false}),r=await w.recognize(f);await w.terminate();$("tx").value=r.data.text;preview();$("dt").value=cur.date||iso(new Date());$("dlg").showModal();$("st").textContent=""}
+  var w=await Tesseract.createWorker("ron",1,{workerPath:"ocr/worker.min.js",corePath:"ocr/tesseract-core-simd-lstm.wasm.js",langPath:"ocr",workerBlobURL:false}),_=await w.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1",user_defined_dpi:"300"}),r=await w.recognize(await prep(f).catch(function(){return f}));await w.terminate();$("tx").value=r.data.text;preview();$("dt").value=cur.date||iso(new Date());$("dlg").showModal();$("st").textContent=""}
  catch(e){$("st").textContent="Nu am putut citi bonul. Deschide o dată aplicația cu internet și mai încearcă."}};
 $("ok").onclick=function(){if(!cur.p.length)return;var t=Math.round(cur.p.reduce(function(a,p){return a+p.l},0)*100)/100,d=$("dt").value||iso(new Date()),id="b"+d.replace(/-/g,"")+"_"+Math.round(t*100);I[id]={id:id,d:d,t:t,p:cur.p};$("dlg").close();push(id)};
 $("x").onclick=function(){$("dlg").close()};
